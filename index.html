@@ -53,6 +53,13 @@
   .note { margin-bottom: 16px; padding: 14px; border-radius: var(--radius); background: #3a2a14;
           color: #f6dcae; font-size: .9rem; line-height: 1.4; }
 
+  /* Flashing warning when the connection is lost */
+  .alert { margin-bottom: 16px; padding: 16px; border-radius: var(--radius); background: #e0202e;
+           color: #fff; font-size: 1.05rem; line-height: 1.45; border: 3px solid #fff;
+           box-shadow: 0 0 24px rgba(255,40,50,.8); animation: alertFlash 1s steps(1, end) infinite; }
+  .alert strong { display: block; font-size: 1.2rem; margin-bottom: 4px; }
+  @keyframes alertFlash { 50% { background: #6e0d14; box-shadow: none; } }
+
   /* Now showing */
   .status { background: var(--card); border-radius: var(--radius); padding: 16px; }
   .status .now { font-size: 1.25rem; font-weight: 700; }
@@ -134,6 +141,12 @@
     <h1>Christmas <span>Lights</span></h1>
     <span id="pill" class="pill">Not connected</span>
   </header>
+
+  <div id="alert" class="alert" role="alert" hidden>
+    <strong>Lost connection to the lights.</strong>
+    Tap Connect to try again. If it keeps dropping, unplug the lights for 10 seconds,
+    plug them back in, then tap Connect.
+  </div>
 
   <button id="connect" class="connect">Connect to lights</button>
   <div id="note" class="note" hidden></div>
@@ -259,6 +272,7 @@ function allControls() { return document.querySelectorAll("main button:not(#conn
 function setConnected(on) {
   allControls().forEach(b => b.disabled = !on);
   $("connect").hidden = on;
+  if (on) $("alert").hidden = true;          // warning goes once reconnected
   $("pill").textContent = on ? "Connected" : "Not connected";
   $("pill").className = "pill" + (on ? " on" : "");
   if (!on) {
@@ -487,7 +501,8 @@ async function connect() {
 function onDisconnected() {
   commandChar = statusChar = timerChar = quizChar = null;
   setConnected(false);
-  showNote("Lost connection to the lights. Tap Connect to reconnect.");
+  showNote("");
+  $("alert").hidden = false;                 // flashes until reconnected
 }
 
 $("connect").addEventListener("click", connect);
